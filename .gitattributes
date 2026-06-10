@@ -1,0 +1,3 @@
+# Bundesbank BLZ data is fixed-width ISO-8859-1 with CRLF; keep it byte-exact
+src/IbanService.Api/data/blz.txt -text
+tests/IbanService.Core.Tests/TestData/blz_fixture.txt -text

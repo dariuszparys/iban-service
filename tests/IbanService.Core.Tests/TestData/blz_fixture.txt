@@ -1,0 +1,11 @@
+100000001Bundesbank                                                10591Berlin                             BBk Berlin                 20100MARKDEF110009011380U000000000
+100100101Postbank Ndl der Deutsche Bank                            10559Berlin                             Postbank Ndl Deutsche Bank 10010PBNKDEFFXXX24000538U000000000
+100208901UniCredit Bank - HypoVereinsbank                          10117Berlin                             UniCredit Bank-HypoVereinbk22014HYVEDEMM48899039785U000000000
+100601981Pax-Bank                                                  14005Berlin                             Pax-Bank Berlin            61335GENODED1PA606047622U137060193
+200691771Raiffeisenbank                                            19230Hagenow                            Raiffeisenbank, Hagenow    62302GENODEF1GRS32017876M000000000
+111111111Bundesbank                                                10591Berlin                             BBk Berlin                 20100MARKDEF110009011380U000000000000100
+222222221Bundesbank                                                10591Berlin                             BBk Berlin                 20100MARKDEF110009011380U000000000001300
+333333331Bundesbank                                                10591Berlin                             BBk Berlin                 20100MARKDEF110009011380U000000000000000
+444444442Bundesbank                                                10591Berlin                             BBk Berlin                 20100MARKDEF110009011380U000000000
+555555551Bundesbank                                                10591Berlin                             BBk Berlin                 20100MARKDEF110009011380D000000000
+202208001Banking Circle - German Branch                            80333München                            Banking Circle Germany          SXPYDEHHXXX09056853U000000000

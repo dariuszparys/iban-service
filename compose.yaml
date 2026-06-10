@@ -1,0 +1,23 @@
+# Drop-in inclusion for any SaaS stack:
+#
+#   services:
+#     iban-service:
+#       image: iban-service:latest
+#       ports: ["8080:8080"]
+#
+services:
+  iban-service:
+    build: .
+    image: iban-service:latest
+    ports:
+      - "8080:8080"
+    environment:
+      # Strict refuses IBAN calculation for German bank codes whose Bundesbank
+      # IBAN rule (>= 0002) requires an institution-specific mapping.
+      IbanRules__Mode: Lenient
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3

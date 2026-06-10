@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+.idea/
+tests/
+TestResults/
+PLAN.md
+README.md
+compose.yaml
+Dockerfile

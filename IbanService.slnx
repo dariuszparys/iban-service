@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IbanService.Api/IbanService.Api.csproj" />
+    <Project Path="src/IbanService.Core/IbanService.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IbanService.Api.Tests/IbanService.Api.Tests.csproj" />
+    <Project Path="tests/IbanService.Core.Tests/IbanService.Core.Tests.csproj" />
+  </Folder>
+</Solution>

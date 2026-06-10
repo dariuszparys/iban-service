@@ -1,3 +1,7 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
+
 using IbanService.Api.Contracts;
 using IbanService.Core;
 using IbanService.Core.Calculation;
@@ -7,18 +11,26 @@ namespace IbanService.Api.Endpoints;
 
 internal static class IbanEndpoints
 {
+    // Go's json.Marshal emits non-ASCII (e.g. "Köln") raw and escapes only
+    // HTML-sensitive characters; the default STJ encoder would write ö
+    private static readonly JsonSerializerOptions IndentedGoStyleOptions =
+        new(ApiJsonContextIndented.Default.Options)
+        {
+            Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+        };
     public static void MapIbanEndpoints(this WebApplication app)
     {
         app.MapGet("/healthz", () => Results.Ok());
 
         app.MapGet("/validate/{iban}", (string iban, HttpRequest request, IbanValidationService validator) =>
         {
+            // openiban.com UI parity: enrichment is on unless explicitly disabled
             var outcome = validator.Validate(
                 iban,
-                validateBankCode: IsEnabled(request, "validateBankCode", defaultValue: false),
-                getBic: IsEnabled(request, "getBIC", defaultValue: false));
+                validateBankCode: IsEnabled(request, "validateBankCode", defaultValue: true),
+                getBic: IsEnabled(request, "getBIC", defaultValue: true));
 
-            return Results.Json(ToResponse(outcome), ApiJsonContextIndented.Default.ValidationResponse);
+            return Results.Json(ToResponse(outcome), IndentedGoStyleOptions);
         });
 
         app.MapGet("/calculate/{countryCode}/{bankCode}/{accountNumber}", (
@@ -50,7 +62,7 @@ internal static class IbanEndpoints
                     IbanRule = result.IbanRule,
                     RequiresInstitutionSpecificRule = result.RequiresInstitutionSpecificRule ? true : null,
                 },
-                ApiJsonContextIndented.Default.ValidationResponse);
+                IndentedGoStyleOptions);
         });
 
         app.MapGet("/countries", () =>

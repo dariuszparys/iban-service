@@ -13,27 +13,46 @@ public class ApiContractTests : IClassFixture<WebApplicationFactory<Program>>
         _client = factory.CreateClient();
 
     [Fact]
-    public async Task Validate_returns_go_compatible_json_for_valid_iban()
+    public async Task Validate_enriches_by_default_and_returns_go_indented_json()
     {
+        // openiban.com UI parity: /validate enriches without query flags; the
+        // body is indented like Go's json.MarshalIndent with raw UTF-8 (Köln)
         var response = await _client.GetAsync("/validate/DE89370400440532013000");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json; charset=utf-8", response.Content.Headers.ContentType?.ToString());
-        // the Go service emits validation results via json.MarshalIndent(..., "  ")
         Assert.Equal(
             """
             {
               "valid": true,
-              "messages": [],
+              "messages": [
+                "Bank code valid: 37040044"
+              ],
               "iban": "DE89370400440532013000",
               "bankData": {
-                "bankCode": "",
-                "name": ""
+                "bankCode": "37040044",
+                "name": "Commerzbank",
+                "zip": "50447",
+                "city": "Köln",
+                "bic": "COBADEFFXXX"
               },
-              "checkResults": {}
+              "checkResults": {
+                "bankCode": true
+              }
             }
             """,
             await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Validate_honors_explicit_flag_overrides()
+    {
+        var body = await GetJson("/validate/DE89370400440532013000?validateBankCode=0&getBIC=0");
+
+        Assert.True(body.GetProperty("valid").GetBoolean());
+        Assert.Empty(body.GetProperty("messages").EnumerateArray());
+        Assert.Equal("", body.GetProperty("bankData").GetProperty("bankCode").GetString());
+        Assert.Empty(body.GetProperty("checkResults").EnumerateObject());
     }
 
     [Fact]

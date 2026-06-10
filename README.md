@@ -38,10 +38,13 @@ business-level failures (Go-service parity).
 
 ### `GET /validate/{iban}`
 
-Query: `validateBankCode=true|1`, `getBIC=true|1` (German bank codes).
+Bank-code validation and BIC lookup (German bank codes) are **on by default**,
+matching what the openiban.com UI shows; pass `validateBankCode=0` / `getBIC=0`
+to disable. (The raw Go API defaulted both to off — this is the one deliberate
+default change.)
 
 ```bash
-curl "localhost:8080/validate/DE29100100100987654321?validateBankCode=true&getBIC=true"
+curl "localhost:8080/validate/DE29100100100987654321"
 ```
 
 ```json

@@ -29,7 +29,10 @@ services:
 
 ## API
 
-OpenAPI document: `GET /openapi/v1.json`. All responses are
+OpenAPI document: `GET /openapi/v1.json`. In development the
+[Scalar](https://github.com/scalar/scalar) interactive API reference is served
+at `/scalar` (enable it in a container with `ASPNETCORE_ENVIRONMENT=Development`).
+All responses are
 `application/json; charset=utf-8` with permissive CORS, HTTP 200 for
 business-level failures (Go-service parity).
 

@@ -3,6 +3,8 @@ using IbanService.Core.BankData;
 using IbanService.Core.Calculation;
 using IbanService.Core.Validation;
 
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCors();
@@ -29,6 +31,12 @@ var app = builder.Build();
 
 app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 app.MapOpenApi();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapScalarApiReference(); // interactive API reference at /scalar
+}
+
 app.MapIbanEndpoints();
 
 app.Run();

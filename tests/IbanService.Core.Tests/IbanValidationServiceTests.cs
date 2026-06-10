@@ -102,6 +102,19 @@ public class IbanValidationServiceTests
     }
 
     [Fact]
+    public void Bic_lookup_applies_commerzbank_sepa_bic_for_rule_0013_bank_codes()
+    {
+        // Bundesbank IBAN rule 0013: German bank codes matching xxx400xx are
+        // Commerzbank and resolve to COBADEFFXXX regardless of the file BIC
+        // (the 66640077 fixture record carries TESTDEFF123)
+        var checkDigits = Mod97.ComputeCheckDigits("DE", "666400770987654321");
+        var outcome = Service().Validate($"DE{checkDigits}666400770987654321", getBic: true);
+
+        Assert.NotNull(outcome.BankData);
+        Assert.Equal("COBADEFFXXX", outcome.BankData.Bic);
+    }
+
+    [Fact]
     public void Bic_lookup_without_country_data_is_inconclusive()
     {
         var outcome = Service().Validate("GB29NWBK60161331926819", getBic: true);

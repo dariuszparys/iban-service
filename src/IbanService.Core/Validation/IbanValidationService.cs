@@ -113,12 +113,18 @@ public sealed class IbanValidationService(IBankDataRepository? bankData = null)
             return null;
         }
 
+        // Bundesbank IBAN rule 0013: Commerzbank bank codes (xxx400xx) use the
+        // SEPA head-office BIC instead of the per-branch BIC from the BLZ file
+        var bic = iban.CountryCode == "DE" && bankCode.AsSpan(3, 3) is "400"
+            ? "COBADEFFXXX"
+            : record.Bic;
+
         return new BankInfo(
             BankCode: record.Blz,
             Name: record.Name,
             Zip: record.PostalCode,
             City: record.City,
-            Bic: record.Bic);
+            Bic: bic);
     }
 
     /// <summary>

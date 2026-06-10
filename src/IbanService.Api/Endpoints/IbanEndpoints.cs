@@ -15,10 +15,10 @@ internal static class IbanEndpoints
         {
             var outcome = validator.Validate(
                 iban,
-                validateBankCode: IsEnabled(request, "validateBankCode"),
-                getBic: IsEnabled(request, "getBIC"));
+                validateBankCode: IsEnabled(request, "validateBankCode", defaultValue: false),
+                getBic: IsEnabled(request, "getBIC", defaultValue: false));
 
-            return Results.Json(ToResponse(outcome), ApiJsonContext.Default.ValidationResponse);
+            return Results.Json(ToResponse(outcome), ApiJsonContextIndented.Default.ValidationResponse);
         });
 
         app.MapGet("/calculate/{countryCode}/{bankCode}/{accountNumber}", (
@@ -38,10 +38,11 @@ internal static class IbanEndpoints
                 return Results.Json(ToResponse(result), ApiJsonContext.Default.CalculationResponse);
             }
 
+            // Go parity: v2 enriches by default; explicit query flags still win
             var outcome = validator.Validate(
                 result.Iban,
-                validateBankCode: IsEnabled(request, "validateBankCode"),
-                getBic: IsEnabled(request, "getBIC"));
+                validateBankCode: IsEnabled(request, "validateBankCode", defaultValue: true),
+                getBic: IsEnabled(request, "getBIC", defaultValue: true));
 
             return Results.Json(
                 ToResponse(outcome) with
@@ -49,15 +50,17 @@ internal static class IbanEndpoints
                     IbanRule = result.IbanRule,
                     RequiresInstitutionSpecificRule = result.RequiresInstitutionSpecificRule ? true : null,
                 },
-                ApiJsonContext.Default.ValidationResponse);
+                ApiJsonContextIndented.Default.ValidationResponse);
         });
 
         app.MapGet("/countries", () =>
             Results.Json(CountryRegistry.CountryNameToCode, ApiJsonContext.Default.IReadOnlyDictionaryStringString));
     }
 
-    private static bool IsEnabled(HttpRequest request, string parameter) =>
-        request.Query[parameter] is var value && (value == "true" || value == "1");
+    private static bool IsEnabled(HttpRequest request, string parameter, bool defaultValue) =>
+        request.Query.TryGetValue(parameter, out var value)
+            ? value == "true" || value == "1"
+            : defaultValue;
 
     private static ValidationResponse ToResponse(ValidationOutcome outcome) => new()
     {

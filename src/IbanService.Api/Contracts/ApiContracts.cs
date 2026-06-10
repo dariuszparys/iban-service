@@ -42,3 +42,15 @@ public sealed record CalculationResponse
 [JsonSerializable(typeof(CalculationResponse))]
 [JsonSerializable(typeof(IReadOnlyDictionary<string, string>))]
 public sealed partial class ApiJsonContext : JsonSerializerContext;
+
+/// <summary>
+/// Validation responses are pretty-printed for parity with the Go service,
+/// which serializes them via json.MarshalIndent(..., "  ").
+/// </summary>
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    WriteIndented = true,
+    NewLine = "\n")]
+[JsonSerializable(typeof(ValidationResponse))]
+public sealed partial class ApiJsonContextIndented : JsonSerializerContext;

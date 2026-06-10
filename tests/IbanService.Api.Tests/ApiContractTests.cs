@@ -19,8 +19,20 @@ public class ApiContractTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json; charset=utf-8", response.Content.Headers.ContentType?.ToString());
+        // the Go service emits validation results via json.MarshalIndent(..., "  ")
         Assert.Equal(
-            """{"valid":true,"messages":[],"iban":"DE89370400440532013000","bankData":{"bankCode":"","name":""},"checkResults":{}}""",
+            """
+            {
+              "valid": true,
+              "messages": [],
+              "iban": "DE89370400440532013000",
+              "bankData": {
+                "bankCode": "",
+                "name": ""
+              },
+              "checkResults": {}
+            }
+            """,
             await response.Content.ReadAsStringAsync());
     }
 
@@ -99,6 +111,46 @@ public class ApiContractTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(body.GetProperty("valid").GetBoolean());
         Assert.Equal("PBNKDEFFXXX", body.GetProperty("bankData").GetProperty("bic").GetString());
         Assert.StartsWith("DE", body.GetProperty("iban").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CalculateV2_enriches_by_default()
+    {
+        // Go parity: the v2 handler forces validateBankCode=true and getBIC=true
+        var body = await GetJson("/v2/calculate/DE/10010010/987654321");
+
+        Assert.True(body.GetProperty("valid").GetBoolean());
+        Assert.Equal("PBNKDEFFXXX", body.GetProperty("bankData").GetProperty("bic").GetString());
+        Assert.Equal("Postbank Ndl der Deutsche Bank", body.GetProperty("bankData").GetProperty("name").GetString());
+        Assert.True(body.GetProperty("checkResults").GetProperty("bankCode").GetBoolean());
+        Assert.Contains("Bank code valid: 10010010", body.GetProperty("messages").EnumerateArray().Select(m => m.GetString()));
+    }
+
+    [Fact]
+    public async Task CalculateV2_honors_explicit_flag_overrides()
+    {
+        // Go parity: FormValue returns the caller's value first, so explicit
+        // flags can still disable the default enrichment
+        var body = await GetJson("/v2/calculate/DE/10010010/987654321?getBIC=0&validateBankCode=0");
+
+        Assert.True(body.GetProperty("valid").GetBoolean());
+        Assert.Empty(body.GetProperty("messages").EnumerateArray());
+        Assert.Equal("", body.GetProperty("bankData").GetProperty("bankCode").GetString());
+        Assert.Empty(body.GetProperty("checkResults").EnumerateObject());
+    }
+
+    [Fact]
+    public async Task Validate_with_bic_returns_commerzbank_sepa_bic()
+    {
+        // Bundesbank IBAN rule 0013: Commerzbank bank codes (xxx400xx) resolve to
+        // the SEPA head-office BIC, not the per-branch BIC from the BLZ file
+        // (10040000 carries COBADEBBXXX in the file)
+        var checkDigits = Core.Mod97.ComputeCheckDigits("DE", "100400000000123456");
+        var body = await GetJson($"/validate/DE{checkDigits}100400000000123456?getBIC=true");
+
+        var bankData = body.GetProperty("bankData");
+        Assert.Equal("COBADEFFXXX", bankData.GetProperty("bic").GetString());
+        Assert.Contains("Commerzbank", bankData.GetProperty("name").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -73,8 +73,9 @@ codes are padded for DE/AT/BE/CH/LI/LU/NL. Errors return
 
 ### `GET /v2/calculate/{countryCode}/{bankCode}/{accountNumber}`
 
-Calculates, then validates and (optionally) enriches the result; same query
-parameters and response shape as `/validate`.
+Calculates, then validates and enriches the result; same query parameters and
+response shape as `/validate`, but `validateBankCode` and `getBIC` **default to
+true** (Go-service parity) — pass `=0` to disable them.
 
 ### `GET /countries`
 
@@ -104,10 +105,10 @@ in the extended file. The rule semantics for rules ≥ 0002 are intentionally no
 implemented; implementing them requires the non-public NExt rule catalog (the
 `IbanCalculator` rule handling is the extension seam).
 
-**Intentional divergence from the Go original:** goiban hardcodes BIC
-`COBADEFFXXX` for any German bank code matching `xxx400xx` (a 2013-era
-Commerzbank workaround). That mapping is stale against the current
-Bankleitzahlendatei and was not ported.
+**Commerzbank BIC (rule 0013):** like the Go original, BIC lookups for German
+bank codes matching `xxx400xx` (Commerzbank) return the SEPA head-office BIC
+`COBADEFFXXX` instead of the per-branch BIC recorded in the Bankleitzahlendatei,
+per the BIC clause of Bundesbank IBAN rule 0013.
 
 Also not ported: the Prüfziffernberechnungsmethoden (account-number check-digit
 methods 00–E4, field 9) — same scope as the Go service, which never validated
